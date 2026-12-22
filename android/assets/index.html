@@ -18,13 +18,13 @@
     }
     body {
       margin: 0;
-      background: #eff0f5;
+      background: #f9f9f7;
       color: #14151a;
       font:
         16px Instrument,
         sans-serif;
-      --blue: #734238;
-      --line: #d4d7e0;
+      --blue: #444440;
+      --line: #e3e3df;
     }
     main {
       margin: auto;
@@ -63,24 +63,6 @@
     header span,
     .link {
       color: var(--blue);
-    }
-    .hero {
-      background: linear-gradient(transparent 43%,#180e2480 56%,transparent 80%), #1d132c url(amanecer.png) center top/100% auto no-repeat;
-      border-radius: 24px;
-      color: white;
-      padding: 19px;
-      min-height: clamp(208px, 57vw, 255px);
-      display: flex;
-      justify-content: end;
-      flex-direction: column;
-    }
-    small {
-      font-size: 12px;
-      letter-spacing: 0.09em;
-    }
-    .hero b {
-      font-weight: 550;
-      font-size: 14px;
     }
     h1,
     h2 {
@@ -176,7 +158,7 @@
     dialog {
       width: min(100%, 465px);
       border: none;
-      background: #f5f6fa;
+      background: #f7f7f4;
       border-radius: 25px 25px 0 0;
       bottom: 0;
       margin: auto auto 0;
@@ -197,7 +179,7 @@
     input {
       width: 100%;
       padding: 13px;
-      background: #e7e9f2;
+      background: #ebeae5;
       margin-bottom: 10px;
     }
     .pad {
@@ -217,28 +199,6 @@
     }
     .key:disabled {
       opacity: 0.4;
-    }
-    .bar {
-      height: 5px;
-      border-radius: 9px;
-      background: var(--line);
-      margin: 24px 0 9px;
-    }
-    .bar div {
-      background: var(--blue);
-      height: 100%;
-      border-radius: 9px;
-      position: relative;
-    }
-    .bar div:after {
-      content: "";
-      position: absolute;
-      background: var(--blue);
-      width: 6px;
-      height: 15px;
-      border-radius: 5px;
-      right: 0;
-      top: -5px;
     }
     p {
       line-height: 1.5;
@@ -277,17 +237,6 @@
       background: #e1dfe4;
       color: #211f25;
     }
-    .hero {
-      min-height: clamp(225px, 65vw, 266px);
-    }
-    .hero h1 {
-      margin: 5px 0 6px;
-    }
-    .hero small,
-    .hero h1,
-    .hero b {
-      text-shadow: 0 1px 5px #18132266;
-    }
     dialog {
       max-height: 94vh;
       overflow: auto;
@@ -306,28 +255,6 @@
     }
     input[type="date"] {
       font-size: 16px;
-    }
-    .hero {
-      min-height: clamp(236px, 64vw, 275px);
-    }
-    .goal {
-      width: 100%;
-      text-align: left;
-      padding: 0;
-    }
-    .goal header {
-      padding-bottom: 0;
-    }
-    .goal .bar {
-      margin-top: 20px;
-    }
-    .won + .goal .bar div,
-    .won + .goal .bar div:after {
-      background: #247154;
-    }
-    .won + .goal b,
-    .won + .goal span {
-      color: #247154;
     }
     .between,
     .chips,
@@ -374,7 +301,7 @@
     }
     .chips button,
     .segments button {
-      background: #e6e5ed;
+      background: #ebebe7;
       white-space: nowrap;
       border-radius: 26px;
       min-height: 43px;
@@ -386,7 +313,7 @@
       flex: 1;
       min-width: 0;
       padding: 0 5px;
-      background: #ecebf1;
+      background: #ebeae5;
       font-variant-numeric: tabular-nums;
     }
     .segments button {
@@ -444,7 +371,7 @@
       margin-bottom: 7px;
     }
     button:focus-visible {
-      outline-color: #90533b;
+      outline-color: #986c00;
     }
     #toast {
       max-width: 98vw;
@@ -469,7 +396,46 @@
     #cats button { padding:0 9px; flex:1; font-size:13px; }
     #fast button { font-size:clamp(11px,3.4vw,14px); }
     @media(max-width:375px){#cats button{padding:0 7px;font-size:12px}}
-  </style>
+  
+    .brand {display:flex; gap:9px; align-items:center; font-size:25px; font-weight:620}
+    .brand img {width:34px; height:34px}
+    .mast {padding-bottom:26px}
+    .mast span {font-size:14px; color:#656563}
+    .balance {padding:12px 0 10px}
+    .balance small {font-size:15px; font-weight:520; color:#62625e}
+    .balance h1 {font-size:clamp(36px,13vw,61px); font-weight:580;letter-spacing:-.055em; margin:4px 0 8px;line-height:1.13}
+    .balance h1.long {font-size:clamp(25px,8vw,39px)}
+    .balance b {font-weight:480; font-size:15px}
+    .goal {width:100%;text-align:left; padding:0; margin:12px 0 4px}
+    .goal header {padding:8px 0 0; font-size:14px}
+    .goal b {font-weight:550}
+    .ticks {display:flex;gap:3px;align-items:center;margin:0 3px;transform:skewX(-13deg)}
+    .ticks i {height:23px;flex:1;border-radius:2px;background:#e2e2dc}
+    .ticks i.hit {background:#f5b722}
+    .ticks i:nth-child(10n){height:30px}
+    .goal.won i.hit {background:#28835a}
+    .goal.won b {color:#226e4c}
+    .metrics{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:19px 0 0; margin-top:18px;border-top:1px solid var(--line)}
+    .metrics span {font-size:13px;color:#64645f}
+    .metrics strong {display:block;margin-top:4px;color:#181917;font-weight:580;font-size:clamp(14px,4vw,18px);overflow-wrap:anywhere}
+    .line {margin:22px 0 18px}
+    .line button:first-child,.key {background:#ffca4f;color:#151513;font-weight:640}
+    .line button+button{background:#20201f;color:#fff}
+    .between h2 {font-size:21px}
+    .between .link {font-size:14px;color:#66665f}
+    .item {gap:12px;font-weight:510;padding:12px 0}
+    .item strong{font-weight:590;letter-spacing:-.025em}
+    .item .plus {color:#196852}
+    .item em{font-size:13px}
+    .item .stamp{width:38px;height:38px;background:#edede8;border-radius:50%;display:grid;place-items:center;color:#34342f;flex-shrink:0}
+    .item .stamp svg{height:20px;width:20px}
+    .item .stamp.income{background:#fff0c8;color:#614812}
+    .empty{font-size:15px;color:#676764;line-height:1.5;margin:0 0 18px}
+    nav {background:#191a1b}
+    .chips .selected,.segments .selected{background:#1b1b19}
+    .plot button i {border-radius:3px}
+    #save:disabled{background:#d8d8d1;color:#575750;opacity:1}
+    </style>
   <main id="app"></main>
   <nav id="nav"></nav>
   <dialog id="sheet"></dialog>

@@ -90,8 +90,21 @@ function commit(next, msg) {
   };
   timer = setTimeout(() => (toast.hidden = true), 5000);
 }
-function moveRow({ r, i }) {
-  return `<button class=item onclick="edit(${i})"><i>${r[0]}</i><span>${r[1]}${r[4] ? `<em>${esc(r[4])}</em>` : ""}</span><strong class="${r[2] > 0 ? "plus" : ""}">${r[2] > 0 ? "+" : ""}${money(r[2])}</strong></button>`;
+function categoryIcon(category, income) {
+ const paths = {
+  Pedido: "M3 7 12 2 21 7V17L12 22 3 17Z M3 7 12 12 21 7 M12 12V22 M8 5 17 10",
+  Propina: "M20 9C20 15 12 20 12 20S4 15 4 9A4 4 0 0 1 12 8A4 4 0 0 1 20 9Z",
+  Incentivo: "M14 2 5 14H11L10 22 19 10H13Z",
+  Gasolina: "M3 21H15 M5 21V4Q5 3 6 3H12Q13 3 13 4V21 M5 10H13 M13 13H15Q17 13 17 15V17A2 2 0 0 0 21 17V8L17 4 M18 5V9H21",
+  Parqueadero: "M4 4H20V20H4Z M10 17V7H13A3 3 0 1 1 13 13H10",
+  Comida: "M3 17H21 M5 17A7 7 0 0 1 19 17 M12 10V7 M3 20H21",
+  Mantenimiento: "M18 3 14 7 17 10 21 6A6 6 0 0 1 14 13L7 20A2 2 0 0 1 4 17L11 10A6 6 0 0 1 18 3Z"
+ };
+ const path=paths[category] || (income?"M18 6 6 18 M6 7V18H17":"M6 18 18 6 M7 6H18V17");
+ return `<i class="stamp ${income?"income":""}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></i>`;
+}
+function moveRow({r,i}) {
+ return `<button class=item onclick="edit(${i})">${categoryIcon(r[1],r[2]>0)}<span>${r[1]}<em>${r[0]}${r[4]?" · "+esc(r[4]):""}</em></span><strong class="${r[2]>0?"plus":""}">${r[2]>0?"+":""}${money(r[2])}</strong></button>`;
 }
 const pair = (label, value) =>
   `<div class=item><span>${label}</span><b>${value}</b></div>`;
@@ -109,13 +122,15 @@ function render() {
       : net > 0
         ? `Faltan ${money(data.goal - net)}`
         : `Meta de ${money(data.goal)}`;
-  const top = `<header><h2 style="margin:0">TipTrip</h2><span>${pretty(today, { weekday: "short", day: "numeric", month: "short" })} · COP</span></header>`;
+  const top = `<header class=mast><h2 class=brand style="margin:0"><img src="brand.svg" alt="">TipTrip</h2><span>${pretty(today, { weekday: "short", day: "numeric", month: "short" })}</span></header>`;
   let html = "";
   if (page === 0) {
-    html = `<section class="hero ${percent >= 100 ? "won" : ""}"><small>NETO DE HOY</small><h1>${money(net)}</h1><b>${count} ${count === 1 ? "pedido" : "pedidos"} · ${money(cost)} en gastos</b></section>
-  <button class=goal onclick="entry('Meta')"><div class=bar><div style="width:${progress}%"></div></div><header><b>${title}</b><span>${Math.floor(progress)} %</span></header></button>
+    const ticks=Array.from({length:40},(_,i)=>`<i class="${(i+1)*2.5<=progress?'hit':''}"></i>`).join("");
+    html = `<section class=balance><small>Neto de hoy · COP</small><h1 class="${money(net).length>11?'long':''}">${money(net)}</h1></section>
+    <button class="goal ${percent>=100?'won':''}" onclick="entry('Meta')"><div class=ticks aria-hidden=true>${ticks}</div><header><b>${title}</b><span>${Math.floor(progress)} %</span></header></button>
+    <div class=metrics><span>Ingresos<strong>${money(inc)}</strong></span><span>Gastos<strong>${money(cost)}</strong></span><span>Pedidos<strong>${count}</strong></span></div>
   ${actions}<div class=between><h2>Movimientos</h2><button class=link onclick="go(1)">Ver todos</button></div>
-  ${rows.slice(0, 4).map(moveRow).join("") || "<p class=empty>Tu primer pedido empieza aquí. Anota solo lo que ganaste por el reparto.</p>"}
+  ${rows.slice(0, window.innerHeight < 900 ? 3 : 4).map(moveRow).join("") || "<p class=empty>Al registrar un pedido, anota solo tu ganancia.</p>"}
   <button class=item onclick="shift()"><span>Jornada de hoy</span><b>${dayLabel(today)} ›</b></button>`;
   } else if (page === 1) {
     html = `<div class=between><button class=arrow aria-label="Día anterior" onclick="setDate(dateAt(chosen,-1))">‹</button>
@@ -149,7 +164,7 @@ function render() {
     });
     html = `<div class=segments>${[1, 7, 30].map((n) => `<button class="${period == n ? "selected" : ""}" onclick="period=${n};render()">${n === 1 ? "Hoy" : n + " días"}</button>`).join("")}</div>
   <h2>${money(s.net)} netos</h2><em>${pretty(dates[0])} – ${pretty(today)} · ${s.count} ${s.count === 1 ? "pedido" : "pedidos"}</em>
-  ${period > 1 ? `<div class=plot>${daily.map((v, i) => `<button aria-label="${pretty(dates[i])} ${money(v)}" onclick="setDate('${dates[i]}')"><i style="height:${Math.max(3, (Math.abs(v) * 71) / peak)}px;background:${v < 0 ? "#ab523c" : v === 0 ? "#c6c6ce" : "#393044"}"></i>${period === 7 ? pretty(dates[i], { weekday: "narrow" }) : ""}</button>`).join("")}</div><em>Toca una barra para ver el día. Los días en rojo cerraron en negativo.</em>` : ""}
+  ${period > 1 ? `<div class=plot>${daily.map((v, i) => `<button aria-label="${pretty(dates[i])} ${money(v)}" onclick="setDate('${dates[i]}')"><i style="height:${Math.max(3, (Math.abs(v) * 71) / peak)}px;background:${v < 0 ? "#ab523c" : v === 0 ? "#c6c6ce" : "#242520"}"></i>${period === 7 ? pretty(dates[i], { weekday: "narrow" }) : ""}</button>`).join("")}</div><em>Toca una barra para ver el día. Los días en rojo cerraron en negativo.</em>` : ""}
   ${pair("Ingresos", money(s.inc))}${pair("Gastos", money(s.cost))}${pair("Días con meta cumplida", daily.filter((v) => v >= data.goal).length + " de " + period)}
   <h2>Rendimiento</h2>${pair("Neto por hora", minutes ? money((tracked * 60) / minutes) : "—")}${pair("Neto por km", km ? money(distanceNet / km) : "—")}
   <em>Cada promedio incluye solo días con ese dato. Registra horas y km en Historial.</em>
@@ -163,13 +178,13 @@ function render() {
       .join("") || "<p>Sin movimientos en este período.</p>"
   }`;
   } else {
-    html = `<section class=hero><small>META DIARIA</small><h1>${money(data.goal)}</h1><b>Ganancia después de gastos</b></section>
+    html = `<section class=balance><small>Meta diaria</small><h1>${money(data.goal)}</h1><b>Ganancia después de gastos</b></section>
  <button class=item onclick="entry('Meta')">Cambiar meta <b>›</b></button>
  <h2>Mis datos</h2><button class=item onclick="exportFile('csv')">Exportar movimientos a CSV <b>↓</b></button>
  <button class=item onclick="exportFile('json')">Guardar copia de seguridad <b>↓</b></button>
  <button class=item onclick="Android.restore()">Restaurar copia <b>↑</b></button>
  <p>Los datos viven en este celular. Guarda una copia antes de desinstalar o cambiar de equipo.</p>
- <em>TipTrip 1.1 · Registro manual en pesos colombianos</em>`;
+ <em>TipTrip 1.2 · Registro manual en pesos colombianos</em>`;
   }
   app.innerHTML = top + html;
   $("nav").innerHTML = tabs

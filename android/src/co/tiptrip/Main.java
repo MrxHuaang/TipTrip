@@ -11,11 +11,11 @@ public final class Main extends Activity {
  private FilesBridge files;
  protected void onCreate(Bundle b) {
   super.onCreate(b);
-  getWindow().setStatusBarColor(0xffeff0f5);
-  getWindow().setNavigationBarColor(0xffeff0f5);
+  getWindow().setStatusBarColor(0xfff9f9f7);
+  getWindow().setNavigationBarColor(0xfff9f9f7);
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
   web=new WebView(this);
-  web.setBackgroundColor(0xffeff0f5);
+  web.setBackgroundColor(0xfff9f9f7);
   web.setOverScrollMode(View.OVER_SCROLL_NEVER);
   WebSettings s=web.getSettings();
   s.setJavaScriptEnabled(true);
@@ -42,8 +42,8 @@ public final class Main extends Activity {
    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){return true;}
    public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
     Uri uri=req.getUrl();String path=uri.getPath();
-    if("https".equals(uri.getScheme()) && "tiptrip.invalid".equals(uri.getHost()) && path!=null && path.matches("/(index[.]html|app[.]js|amanecer[.]png|[a-z]+[.](svg|ttf))")){
-     String type=path.endsWith(".png")?"image/png":path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":path.endsWith(".svg")?"image/svg+xml":"font/ttf";
+    if("https".equals(uri.getScheme()) && "tiptrip.invalid".equals(uri.getHost()) && path!=null && path.matches("/(index[.]html|app[.]js|[a-z]+[.](svg|ttf))")){
+     String type=path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":path.endsWith(".svg")?"image/svg+xml":"font/ttf";
      try{return new WebResourceResponse(type,path.endsWith(".ttf")?null:"utf-8",getAssets().open(path.substring(1)));}catch(IOException ignored){}
     }
     return new WebResourceResponse("text/plain","utf-8",new ByteArrayInputStream(new byte[0]));

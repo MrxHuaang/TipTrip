@@ -1,6 +1,6 @@
 # TipTrip · Android
 
-Registra lo que ganas en cada reparto y lo que gastas en la moto. Hecha en español, con valores en pesos colombianos y una portada inspirada en el viaducto de Pereira.
+Registra lo que ganas en cada reparto y lo que gastas en la moto. La pantalla de inicio muestra el neto en pesos colombianos, el avance hacia tu meta diaria y tus últimos movimientos.
 
 **[Descargar TipTrip.apk](https://github.com/MrxHuaang/TipTrip/releases/latest/download/TipTrip.apk)** · [Versiones](https://github.com/MrxHuaang/TipTrip/releases) · [Código de Android](android)
 
