@@ -2,3 +2,10 @@ TipTrip.html
 .env*
 node_modules/
 __pycache__/
+build/
+*.jks
+*.dpapi
+*.keystore
+*.apk
+*.idsig
+local.properties

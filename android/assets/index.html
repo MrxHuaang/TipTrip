@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>TipTrip · Diario de repartos</title>
+  <style>
+    @font-face {
+      font-family: Instrument;
+      src: url(instrumentsans.ttf);
+    }
+    @font-face {
+      font-family: Funnel;
+      src: url(funneldisplay.ttf);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eff0f5;
+      color: #14151a;
+      font:
+        16px Instrument,
+        sans-serif;
+      --blue: #734238;
+      --line: #d4d7e0;
+    }
+    main {
+      margin: auto;
+      max-width: 480px;
+      padding: 20px 20px 125px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      border-radius: 12px;
+      touch-action: manipulation;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button:focus-visible {
+      outline: 3px solid #8293ff;
+    }
+    header,
+    .line,
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      font-size: 14px;
+      padding: 3px 0 19px;
+    }
+    header span,
+    .link {
+      color: var(--blue);
+    }
+    .hero {
+      background: linear-gradient(transparent 43%,#180e2480 56%,transparent 80%), #1d132c url(amanecer.png) center top/100% auto no-repeat;
+      border-radius: 24px;
+      color: white;
+      padding: 19px;
+      min-height: clamp(208px, 57vw, 255px);
+      display: flex;
+      justify-content: end;
+      flex-direction: column;
+    }
+    small {
+      font-size: 12px;
+      letter-spacing: 0.09em;
+    }
+    .hero b {
+      font-weight: 550;
+      font-size: 14px;
+    }
+    h1,
+    h2 {
+      font:
+        550 24px/1.1 Funnel,
+        sans-serif;
+      letter-spacing: -0.035em;
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(36px, 11vw, 52px);
+      margin: 14px 0;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      margin: 24px 0 10px;
+    }
+    .line {
+      margin: 20px 0;
+    }
+    .line button,
+    .key {
+      flex: 1;
+      background: #16171c;
+      color: white;
+      font-weight: 550;
+      min-height: 51px;
+      border-radius: 28px;
+    }
+    .line button:first-child,
+    .key {
+      background: var(--blue);
+    }
+    .item {
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      width: 100%;
+      text-align: left;
+    }
+    .item span {
+      flex: 1;
+    }
+    .item b {
+      font-weight: 550;
+    }
+    .item em,
+    em {
+      display: block;
+      font: 14px Instrument;
+      color: #60636e;
+      margin-top: 3px;
+    }
+    .item strong {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .plus {
+      color: var(--blue);
+    }
+    .item i {
+      width: 40px;
+      font-size: 13px;
+      color: #757885;
+      font-style: normal;
+    }
+    nav {
+      position: fixed;
+      bottom: max(15px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      background: #15161a;
+      color: #a9a9af;
+      border-radius: 40px;
+      width: min(calc(100% - 44px), 436px);
+      height: 59px;
+      padding: 0 9px;
+      z-index: 2;
+    }
+    nav button {
+      flex: 1;
+      font-size: 15px;
+    }
+    nav .on {
+      color: white;
+      font-weight: 650;
+    }
+    .link {
+      padding: 11px 0;
+      font-weight: 600;
+    }
+    dialog {
+      width: min(100%, 465px);
+      border: none;
+      background: #f5f6fa;
+      border-radius: 25px 25px 0 0;
+      bottom: 0;
+      margin: auto auto 0;
+      padding: 20px 20px max(22px, env(safe-area-inset-bottom));
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #090e2366;
+    }
+    dialog h2 {
+      margin: 0;
+    }
+    dialog h1 {
+      text-align: center;
+      margin: 24px 0;
+    }
+    select,
+    input {
+      width: 100%;
+      padding: 13px;
+      background: #e7e9f2;
+      margin-bottom: 10px;
+    }
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin: 8px 0 15px;
+    }
+    .pad button {
+      font-size: 24px;
+      min-height: clamp(44px, 7vh, 64px);
+      font-weight: 550;
+      background: white;
+    }
+    .key {
+      width: 100%;
+    }
+    .key:disabled {
+      opacity: 0.4;
+    }
+    .bar {
+      height: 5px;
+      border-radius: 9px;
+      background: var(--line);
+      margin: 24px 0 9px;
+    }
+    .bar div {
+      background: var(--blue);
+      height: 100%;
+      border-radius: 9px;
+      position: relative;
+    }
+    .bar div:after {
+      content: "";
+      position: absolute;
+      background: var(--blue);
+      width: 6px;
+      height: 15px;
+      border-radius: 5px;
+      right: 0;
+      top: -5px;
+    }
+    p {
+      line-height: 1.5;
+    }
+    #toast {
+      position: fixed;
+      bottom: 88px;
+      background: white;
+      padding: 11px 17px;
+      box-shadow: 0 4px 24px #10112526;
+      border-radius: 17px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    #toast button {
+      padding-left: 14px;
+      color: var(--blue);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog[open] {
+        animation: up 0.17s ease-out;
+      }
+      @keyframes up {
+        from {
+          transform: translateY(18px);
+          opacity: 0.5;
+        }
+      }
+    }
+    .line button:first-child,
+    .key {
+      background: #19191e;
+    }
+    .line button + button {
+      background: #e1dfe4;
+      color: #211f25;
+    }
+    .hero {
+      min-height: clamp(225px, 65vw, 266px);
+    }
+    .hero h1 {
+      margin: 5px 0 6px;
+    }
+    .hero small,
+    .hero h1,
+    .hero b {
+      text-shadow: 0 1px 5px #18132266;
+    }
+    dialog {
+      max-height: 94vh;
+      overflow: auto;
+    }
+    #toast {
+      z-index: 3;
+    }
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active {
+      opacity: 0.75;
+    }
+    .pad button {
+      min-height: clamp(44px, 6.6vh, 62px);
+    }
+    input[type="date"] {
+      font-size: 16px;
+    }
+    .hero {
+      min-height: clamp(236px, 64vw, 275px);
+    }
+    .goal {
+      width: 100%;
+      text-align: left;
+      padding: 0;
+    }
+    .goal header {
+      padding-bottom: 0;
+    }
+    .goal .bar {
+      margin-top: 20px;
+    }
+    .won + .goal .bar div,
+    .won + .goal .bar div:after {
+      background: #247154;
+    }
+    .won + .goal b,
+    .won + .goal span {
+      color: #247154;
+    }
+    .between,
+    .chips,
+    .segments,
+    .plot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .between h2 {
+      margin: 10px 0;
+    }
+    .between {
+      margin-bottom: 8px;
+    }
+    .between input {
+      margin: 0;
+      min-width: 0;
+    }
+    .between label {
+      flex: 1;
+      min-width: 0;
+    }
+    input {
+      margin-top: 6px;
+    }
+    label {
+      display: block;
+    }
+    .arrow {
+      font-size: 26px;
+      min-width: 44px;
+      height: 48px;
+    }
+    .arrow:disabled {
+      opacity: 0.25;
+    }
+    .chips {
+      overflow: auto;
+      scrollbar-width: none;
+      justify-content: start;
+      gap: 6px;
+    }
+    .chips button,
+    .segments button {
+      background: #e6e5ed;
+      white-space: nowrap;
+      border-radius: 26px;
+      min-height: 43px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 550;
+    }
+    #fast button {
+      flex: 1;
+      min-width: 0;
+      padding: 0 5px;
+      background: #ecebf1;
+      font-variant-numeric: tabular-nums;
+    }
+    .segments button {
+      flex: 1;
+    }
+    .chips .selected,
+    .segments .selected {
+      background: #20202a;
+      color: white;
+    }
+    dialog h1 {
+      margin: 13px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    dialog header {
+      padding-bottom: 10px;
+    }
+    dialog {
+      max-height: 97vh;
+      padding: 12px 16px 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 14px;
+      color: #545464;
+      padding: 14px 0;
+    }
+    .item em {
+      overflow-wrap: anywhere;
+      max-width: 43vw;
+    }
+    .item strong {
+      white-space: nowrap;
+    }
+    .empty {
+      color: #565663;
+      font-size: 15px;
+      margin: 5px 0 22px;
+    }
+    .plot {
+      align-items: end;
+      gap: 3px;
+      margin: 20px 0 8px;
+    }
+    .plot button {
+      flex: 1;
+      padding: 0;
+      min-width: 0;
+      color: #595767;
+      font-size: 12px;
+    }
+    .plot i {
+      display: block;
+      border-radius: 4px;
+      margin-bottom: 7px;
+    }
+    button:focus-visible {
+      outline-color: #90533b;
+    }
+    #toast {
+      max-width: 98vw;
+      padding: 10px 13px;
+    }
+    @media (max-width: 360px) {
+      main {
+        padding-inline: 14px;
+      }
+      nav {
+        width: 94%;
+      }
+      nav button {
+        font-size: 13px;
+        padding: 0 3px;
+      }
+      #fast button {
+        font-size: 12px;
+      }
+    }
+  #cats { flex-wrap:wrap; gap:5px; }
+    #cats button { padding:0 9px; flex:1; font-size:13px; }
+    #fast button { font-size:clamp(11px,3.4vw,14px); }
+    @media(max-width:375px){#cats button{padding:0 7px;font-size:12px}}
+  </style>
+  <main id="app"></main>
+  <nav id="nav"></nav>
+  <dialog id="sheet"></dialog>
+  <div id="toast" hidden></div>
+  <script src="app.js"></script>
+</html>
+
