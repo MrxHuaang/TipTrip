@@ -16,11 +16,19 @@ Las capturas usan datos ficticios. La aplicación inicia vacía y funciona sin c
 4. En **Jornada de hoy** añade horas activas y kilómetros. En **Historial** puedes elegir otra fecha. Divide manualmente los turnos que cruzan medianoche.
 5. En **Resumen**, compara hoy, los últimos siete días y los últimos treinta. Toca una barra para abrir su fecha. El neto descuenta los gastos registrados. Cada tasa usa únicamente los días con horas o distancia informadas. La cuenta de días cumplidos se calcula con la meta actual.
 
+## Registro desde la notificación
+
+En Ajustes activa **Notificación rápida** y permite las notificaciones de Android. Despliega la notificación y pulsa **+ Ingreso** o **− Gasto**. Escribe el monto en pesos, cambia la categoría si hace falta y pulsa Guardar o la tecla de confirmación del teclado. El panel se cierra y vuelves a la pantalla anterior. Tocar el cuerpo de la notificación abre un ingreso. La notificación no muestra importes.
+
+Los registros rápidos usan la hora local y aparecen en el mismo historial. Puedes desactivar el acceso en Ajustes. Si el sistema retira la notificación, abre TipTrip para recuperarla. Android puede exigir desbloquear el teléfono.
+
 ## Actualizaciones y respaldo
 
 Android 12 o posterior. Instala el APK sobre la versión existente para mantener los datos. En Ajustes puedes exportar movimientos a CSV o crear una copia JSON que también incluye las jornadas y la meta. Restaurar sustituye los datos locales tras una confirmación. Guarda una copia fuera de la app antes de desinstalar, borrar sus datos o cambiar de teléfono.
 
 ## Desarrollo
+
+Desde la versión 1.3, la primera apertura importa los datos de WebView a un archivo privado de Android. La pantalla principal y el panel rápido comparten ese archivo y comprueban si cambió antes de guardar.
 
 La carpeta android contiene la actividad Java, el selector de archivos de Android y la interfaz local para WebView. El archivo index.html en la raíz sigue siendo la demo web anterior, sin persistencia.
 

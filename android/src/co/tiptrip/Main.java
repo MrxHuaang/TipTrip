@@ -11,11 +11,11 @@ public final class Main extends Activity {
  private FilesBridge files;
  protected void onCreate(Bundle b) {
   super.onCreate(b);
-  getWindow().setStatusBarColor(0xfff9f9f7);
-  getWindow().setNavigationBarColor(0xfff9f9f7);
+  getWindow().setStatusBarColor(0xfff8f5f2);
+  getWindow().setNavigationBarColor(0xfff8f5f2);
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
   web=new WebView(this);
-  web.setBackgroundColor(0xfff9f9f7);
+  web.setBackgroundColor(0xfff8f5f2);
   web.setOverScrollMode(View.OVER_SCROLL_NEVER);
   WebSettings s=web.getSettings();
   s.setJavaScriptEnabled(true);
@@ -24,6 +24,7 @@ public final class Main extends Activity {
   s.setAllowContentAccess(false);
   s.setBlockNetworkLoads(true);
   files=new FilesBridge(this,web);
+  web.addJavascriptInterface(new Shortcuts.Bridge(this),"QuickLog");
   web.addJavascriptInterface(files,"Android");
   web.setWebChromeClient(new WebChromeClient(){
     public boolean onJsConfirm(WebView v,String url,String msg,JsResult result){
@@ -57,7 +58,25 @@ public final class Main extends Activity {
  public void onBackPressed(){
   web.evaluateJavascript("window.backAction && backAction()",result->{if(!"true".equals(result))moveTaskToBack(true);});
  }
- protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.checkDay && checkDay()",null);}
+
+ void refresh(){if(web!=null)web.evaluateJavascript("window.syncQuick && syncQuick()",null);}
+ void configure(boolean on){
+  Shortcuts.prefs(this).edit().putBoolean("enabled",on).apply();
+  if(on && !Shortcuts.allowed(this)){
+   if(Build.VERSION.SDK_INT>=33 && !Shortcuts.prefs(this).getBoolean("asked",false)){
+    Shortcuts.prefs(this).edit().putBoolean("asked",true).apply();
+    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},42);
+   }else{
+    startActivity(new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+     .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+   }
+  }else{Shortcuts.update(this);refresh();}
+ }
+ public void onRequestPermissionsResult(int code,String[] p,int[] results){
+  super.onRequestPermissionsResult(code,p,results);
+  if(code==42){Shortcuts.update(this);refresh();}
+ }
+ protected void onResume(){super.onResume();Shortcuts.update(this);refresh();}
+
  protected void onDestroy(){web.destroy();super.onDestroy();}
 }
-

@@ -22,7 +22,18 @@ const money = (n) =>
   (n < 0 ? "−" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("es-CO");
 const esc = (t) =>
   String(t).replace(/[&<>"']/g, (k) => `&#${k.charCodeAt(0)};`);
-let data = JSON.parse(localStorage.getItem(key) || '{"rows":[],"goal":100000}'),
+const nativeLog = window.QuickLog;
+let snapshot = nativeLog ? nativeLog.read() : "";
+if (nativeLog && snapshot === "") {
+  const previous = localStorage.getItem(key) || '{"rows":[],"goal":100000,"days":{}}';
+  if (nativeLog.save("", previous)) snapshot = previous;
+  else snapshot = nativeLog.read();
+}
+if (nativeLog && !snapshot) {
+  app.textContent="No se pudieron leer tus datos. Vuelve a abrir TipTrip.";
+  throw Error("ledger unavailable");
+}
+let data = JSON.parse(snapshot || localStorage.getItem(key) || '{"rows":[],"goal":100000}'),
   today = day(),
   chosen = today,
   page = 0,
@@ -41,6 +52,21 @@ function summary(rows) {
     net = inc - cost,
     count = rows.filter((r) => r[1] === "Pedido").length;
   return { inc, cost, net, count };
+}
+function syncQuick() {
+  if (nativeLog) {
+    const next = nativeLog.read();
+    if (next && next !== snapshot) {
+      const updated = JSON.parse(next);
+      updated.days ??= {};
+      // Quick entries are prepended. Keep an open edit pointed at its original row.
+      if (sheet.open && editing >= 0) editing += updated.rows.length - data.rows.length;
+      snapshot = next;
+      data = updated;
+      render();
+    } else if (page === 3) render();
+  }
+  checkDay();
 }
 function checkDay() {
   if (!sheet.open && day() != today) {
@@ -68,7 +94,15 @@ function go(n) {
 }
 function saveData(obj) {
   try {
-    localStorage.setItem(key, JSON.stringify(obj));
+    const next = JSON.stringify(obj);
+    if (nativeLog) {
+      if (!nativeLog.save(snapshot, next)) {
+        syncQuick();
+        alert("No se guardó el cambio. Revisa los movimientos e intenta de nuevo.");
+        return false;
+      }
+      snapshot = next;
+    } else localStorage.setItem(key, next);
     data = obj;
     return true;
   } catch (e) {
@@ -126,12 +160,12 @@ function render() {
   let html = "";
   if (page === 0) {
     const ticks=Array.from({length:40},(_,i)=>`<i class="${(i+1)*2.5<=progress?'hit':''}"></i>`).join("");
-    html = `<section class=balance><small>Neto de hoy · COP</small><h1 class="${money(net).length>11?'long':''}">${money(net)}</h1></section>
-    <button class="goal ${percent>=100?'won':''}" onclick="entry('Meta')"><div class=ticks aria-hidden=true>${ticks}</div><header><b>${title}</b><span>${Math.floor(progress)} %</span></header></button>
-    <div class=metrics><span>Ingresos<strong>${money(inc)}</strong></span><span>Gastos<strong>${money(cost)}</strong></span><span>Pedidos<strong>${count}</strong></span></div>
+    html = `<section class=balance><small>Neto de hoy</small><h1 class="${money(net).length>11?'long':''}">${money(net)}</h1>
+    <button class="goal ${percent>=100?'won':''}" onclick="entry('Meta')"><div class=ticks aria-hidden=true>${ticks}</div><header><b>${title}</b><span>${count} ${count===1?"pedido":"pedidos"}</span></header></button></section>
+    <div class=metrics><span>Ingresos <strong>${money(inc)}</strong></span><span>Gastos <strong>${money(cost)}</strong></span></div>
   ${actions}<div class=between><h2>Movimientos</h2><button class=link onclick="go(1)">Ver todos</button></div>
-  ${rows.slice(0, window.innerHeight < 900 ? 3 : 4).map(moveRow).join("") || "<p class=empty>Al registrar un pedido, anota solo tu ganancia.</p>"}
-  <button class=item onclick="shift()"><span>Jornada de hoy</span><b>${dayLabel(today)} ›</b></button>`;
+  ${rows.slice(0, window.innerHeight < 800 ? 2 : 3).map(moveRow).join("") || "<p class=empty>Sin movimientos hoy.</p>"}
+  <button class=item onclick="shift()"><span>Jornada</span><b>${dayLabel(today)} ›</b></button>`;
   } else if (page === 1) {
     html = `<div class=between><button class=arrow aria-label="Día anterior" onclick="setDate(dateAt(chosen,-1))">‹</button>
   <input type=date aria-label="Fecha" value="${chosen}" max="${today}" onchange="setDate(this.value)">
@@ -164,10 +198,10 @@ function render() {
     });
     html = `<div class=segments>${[1, 7, 30].map((n) => `<button class="${period == n ? "selected" : ""}" onclick="period=${n};render()">${n === 1 ? "Hoy" : n + " días"}</button>`).join("")}</div>
   <h2>${money(s.net)} netos</h2><em>${pretty(dates[0])} – ${pretty(today)} · ${s.count} ${s.count === 1 ? "pedido" : "pedidos"}</em>
-  ${period > 1 ? `<div class=plot>${daily.map((v, i) => `<button aria-label="${pretty(dates[i])} ${money(v)}" onclick="setDate('${dates[i]}')"><i style="height:${Math.max(3, (Math.abs(v) * 71) / peak)}px;background:${v < 0 ? "#ab523c" : v === 0 ? "#c6c6ce" : "#242520"}"></i>${period === 7 ? pretty(dates[i], { weekday: "narrow" }) : ""}</button>`).join("")}</div><em>Toca una barra para ver el día. Los días en rojo cerraron en negativo.</em>` : ""}
+  ${period > 1 ? `<div class=plot>${daily.map((v, i) => `<button aria-label="${pretty(dates[i])} ${money(v)}" onclick="setDate('${dates[i]}')"><i style="height:${Math.max(3, (Math.abs(v) * 71) / peak)}px;background:${v < 0 ? "#ab523c" : v === 0 ? "#c6c6ce" : "#242520"}"></i>${period === 7 ? pretty(dates[i], { weekday: "narrow" }) : ""}</button>`).join("")}</div>` : ""}
   ${pair("Ingresos", money(s.inc))}${pair("Gastos", money(s.cost))}${pair("Días con meta cumplida", daily.filter((v) => v >= data.goal).length + " de " + period)}
   <h2>Rendimiento</h2>${pair("Neto por hora", minutes ? money((tracked * 60) / minutes) : "—")}${pair("Neto por km", km ? money(distanceNet / km) : "—")}
-  <em>Cada promedio incluye solo días con ese dato. Registra horas y km en Historial.</em>
+
   <h2>Por categoría</h2>${
     names
       .flat()
@@ -178,13 +212,14 @@ function render() {
       .join("") || "<p>Sin movimientos en este período.</p>"
   }`;
   } else {
-    html = `<section class=balance><small>Meta diaria</small><h1>${money(data.goal)}</h1><b>Ganancia después de gastos</b></section>
+    html = `<section class=balance><small>Meta diaria</small><h1>${money(data.goal)}</h1></section>
  <button class=item onclick="entry('Meta')">Cambiar meta <b>›</b></button>
- <h2>Mis datos</h2><button class=item onclick="exportFile('csv')">Exportar movimientos a CSV <b>↓</b></button>
- <button class=item onclick="exportFile('json')">Guardar copia de seguridad <b>↓</b></button>
+ ${nativeLog ? '<button class=item onclick="QuickLog.toggle()" role=switch aria-checked="'+nativeLog.active()+'">Notificación rápida <span class=switch></span></button>' : ''}
+ <h2>Mis datos</h2><button class=item onclick="exportFile('csv')">Exportar CSV <b>↓</b></button>
+ <button class=item onclick="exportFile('json')">Guardar copia <b>↓</b></button>
  <button class=item onclick="Android.restore()">Restaurar copia <b>↑</b></button>
  <p>Los datos viven en este celular. Guarda una copia antes de desinstalar o cambiar de equipo.</p>
- <em>TipTrip 1.2 · Registro manual en pesos colombianos</em>`;
+`;
   }
   app.innerHTML = top + html;
   $("nav").innerHTML = tabs
